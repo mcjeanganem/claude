@@ -1,0 +1,30 @@
+# Environment & Configuration
+.env
+config.local.php
+
+# Database
+*.sqlite
+*.sqlite3
+*.db
+
+# Backups
+backups/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temp
+tmp/
+temp/
+/scratchpad
