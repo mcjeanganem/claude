@@ -4,6 +4,31 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Mobile sidebar toggle
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    function openSidebar() {
+        sidebar.classList.add('mobile-open');
+        overlay.classList.add('active');
+        hamburgerBtn.classList.add('open');
+    }
+    function closeSidebar() {
+        sidebar.classList.remove('mobile-open');
+        overlay.classList.remove('active');
+        hamburgerBtn.classList.remove('open');
+    }
+
+    if (hamburgerBtn) {
+        hamburgerBtn.addEventListener('click', function() {
+            sidebar.classList.contains('mobile-open') ? closeSidebar() : openSidebar();
+        });
+    }
+    if (overlay) {
+        overlay.addEventListener('click', closeSidebar);
+    }
+
     // Filter pills
     const filterPills = document.querySelectorAll('.filter-pill');
     filterPills.forEach(pill => {

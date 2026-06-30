@@ -15,6 +15,17 @@
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
+    <!-- Mobile topbar -->
+    <div class="mobile-topbar">
+        <div class="mobile-topbar-title">Pilotage avis</div>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+
+    <!-- Sidebar overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <!-- Sidebar -->
     <div class="sidebar">
         <div class="sidebar-head">
