@@ -400,10 +400,10 @@ td{padding:13px 16px;white-space:nowrap;}
   height:60px;
   background:var(--ink);
   border-top:1px solid rgba(246,244,236,0.12);
-  display:flex;
   justify-content:space-around;
   align-items:center;
   z-index:50;
+  width:100%;
 }
 .mobile-nav-item{
   display:flex;
@@ -491,50 +491,54 @@ td{padding:13px 16px;white-space:nowrap;}
   max-width:100%;
 }
 
-@media(max-width:900px){
+@media(max-width:768px){
   body{
     flex-direction:column;
   }
   .sidebar{
-    display:none;
     position:fixed;
     top:0;
     left:0;
     width:248px;
     height:100vh;
     z-index:100;
-    transition:transform 0.3s;
+    transform:translateX(-100%);
+    transition:transform 0.3s ease;
   }
   .sidebar.active{
-    display:flex;
     transform:translateX(0);
   }
-  .sidebar.inactive{
-    transform:translateX(-100%);
-  }
   .mobile-nav{
-    display:flex;
+    display:flex !important;
   }
   .main{
     width:100%;
-    padding-bottom:60px;
+    padding-bottom:70px;
   }
   .chart-grid{grid-template-columns:1fr;}
   .kpi-row{grid-template-columns:repeat(2,1fr);}
   .hamburger{
-    display:block;
+    display:block !important;
+    position:fixed;
+    top:10px;
+    left:10px;
+    z-index:99;
   }
   .topbar{
     padding:15px 20px;
+    padding-left:50px;
   }
   .topbar-title{
-    font-size:20px;
+    font-size:18px;
   }
   .topbar-right{
     display:none;
   }
   .search-input{
     width:100%;
+  }
+  .page-inner{
+    padding:20px 15px 60px;
   }
 }
 </style>
@@ -990,9 +994,20 @@ new Chart(document.getElementById('chartZone'), {
 const hamburgerBtn = document.getElementById('hamburgerBtn');
 const sidebar = document.getElementById('sidebar');
 
+// Create overlay for mobile menu
+const overlay = document.createElement('div');
+overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:99;display:none;';
+overlay.id = 'menuOverlay';
+document.body.appendChild(overlay);
+
 hamburgerBtn.addEventListener('click', () => {
   sidebar.classList.toggle('active');
-  sidebar.classList.toggle('inactive');
+  overlay.style.display = sidebar.classList.contains('active') ? 'block' : 'none';
+});
+
+overlay.addEventListener('click', () => {
+  sidebar.classList.remove('active');
+  overlay.style.display = 'none';
 });
 
 // Mobile bottom nav
@@ -1026,7 +1041,15 @@ document.querySelectorAll('.mobile-nav-item').forEach(btn => {
     btn.classList.add('active');
     showPage(btn.dataset.page);
     sidebar.classList.remove('active');
-    sidebar.classList.add('inactive');
+    overlay.style.display = 'none';
+  });
+});
+
+// Close sidebar on nav item click (desktop)
+document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sidebar.classList.remove('active');
+    overlay.style.display = 'none';
   });
 });
 
