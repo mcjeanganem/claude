@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{
   --ink:#13150f;
@@ -389,17 +390,180 @@ td{padding:13px 16px;white-space:nowrap;}
 .chart-holder{position:relative;height:280px;}
 .chart-holder.tall{height:380px;}
 
+/* ===== MOBILE BOTTOM NAV ===== */
+.mobile-nav{
+  display:none;
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  height:60px;
+  background:var(--ink);
+  border-top:1px solid rgba(246,244,236,0.12);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:50;
+}
+.mobile-nav-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  color:#c7c9bb;
+  text-decoration:none;
+  font-size:10px;
+  cursor:pointer;
+  flex:1;
+  height:100%;
+  justify-content:center;
+  transition:color 0.12s;
+}
+.mobile-nav-item:hover, .mobile-nav-item.active{
+  color:var(--signal);
+}
+.mobile-nav-item svg{
+  width:20px;
+  height:20px;
+}
+
+.hamburger{
+  display:none;
+  background:none;
+  border:none;
+  color:var(--paper);
+  font-size:24px;
+  cursor:pointer;
+  padding:10px;
+}
+
+/* ===== LOGIN SCREEN ===== */
+.login-screen{
+  position:fixed;
+  inset:0;
+  background:var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:200;
+  flex-direction:column;
+}
+.login-screen.hidden{
+  display:none;
+}
+.login-card{
+  width:380px;
+  background:var(--paper-raised);
+  padding:40px 36px;
+  border:1px solid rgba(246,244,236,0.15);
+  border-radius:8px;
+  text-align:center;
+}
+.login-mark{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.12em;
+  color:var(--ink-faint);
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+.login-title{
+  font-family:var(--display);
+  font-size:24px;
+  font-weight:600;
+  margin-bottom:10px;
+  color:var(--ink);
+}
+.login-subtitle{
+  font-size:14px;
+  color:var(--ink-soft);
+  margin-bottom:30px;
+}
+.google-signin{
+  margin:20px 0;
+}
+.login-divider{
+  margin:20px 0;
+  font-size:12px;
+  color:var(--ink-faint);
+}
+#g_id_onload{
+  max-width:100%;
+}
+
 @media(max-width:900px){
-  .sidebar{display:none;}
+  body{
+    flex-direction:column;
+  }
+  .sidebar{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:248px;
+    height:100vh;
+    z-index:100;
+    transition:transform 0.3s;
+  }
+  .sidebar.active{
+    display:flex;
+    transform:translateX(0);
+  }
+  .sidebar.inactive{
+    transform:translateX(-100%);
+  }
+  .mobile-nav{
+    display:flex;
+  }
+  .main{
+    width:100%;
+    padding-bottom:60px;
+  }
   .chart-grid{grid-template-columns:1fr;}
   .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .hamburger{
+    display:block;
+  }
+  .topbar{
+    padding:15px 20px;
+  }
+  .topbar-title{
+    font-size:20px;
+  }
+  .topbar-right{
+    display:none;
+  }
+  .search-input{
+    width:100%;
+  }
 }
 </style>
 </head>
 <body>
 
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-mark">Réseau · Accès privé</div>
+    <div class="login-title">Pilotage avis Google</div>
+    <div class="login-subtitle">Connexion sécurisée avec Google</div>
+
+    <div id="g_id_onload"
+         data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+         data-callback="handleCredentialResponse">
+    </div>
+    <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline"></div>
+
+    <div class="login-divider">ou</div>
+    <button onclick="demoLogin()" style="width:100%;padding:10px;background:var(--signal);color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:600;">Démo (sans Google)</button>
+  </div>
+</div>
+
+<!-- ===================== HAMBURGER MENU (MOBILE) ===================== -->
+<button class="hamburger" id="hamburgerBtn">☰</button>
+
 <!-- ===================== SIDEBAR ===================== -->
-<div class="sidebar">
+<div class="sidebar" id="sidebar" style="display:none;">
   <div class="sidebar-head">
     <div class="sidebar-mark">Réseau · 19 sites</div>
     <div class="sidebar-title">Pilotage avis</div>
@@ -444,11 +608,12 @@ td{padding:13px 16px;white-space:nowrap;}
       <div class="user-name">Clément</div>
       <div class="user-role">Admin</div>
     </div>
+    <button onclick="logout()" style="margin-left:auto;background:none;border:none;color:var(--paper);cursor:pointer;opacity:0.6;font-size:16px;padding:5px;">🚪</button>
   </div>
 </div>
 
 <!-- ===================== MAIN ===================== -->
-<div class="main">
+<div class="main" style="display:none;">
 
   <!-- ===== PAGE: OVERVIEW ===== -->
   <div class="page active" id="page-overview">
@@ -666,6 +831,55 @@ td{padding:13px 16px;white-space:nowrap;}
 </div>
 
 <script>
+/* ============ AUTHENTICATION ============ */
+function handleCredentialResponse(response) {
+  // response.credential is the JWT
+  const payload = JSON.parse(atob(response.credential.split('.')[1]));
+
+  // Store user info
+  localStorage.setItem('user_email', payload.email);
+  localStorage.setItem('user_name', payload.name);
+  localStorage.setItem('user_picture', payload.picture);
+
+  // Hide login, show dashboard
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.querySelector('body > .sidebar').style.display = 'flex';
+  document.querySelector('body > .main').style.display = 'flex';
+}
+
+function demoLogin() {
+  // Demo login without Google
+  localStorage.setItem('user_email', 'demo@prison-island.com');
+  localStorage.setItem('user_name', 'Clément Fabre');
+  localStorage.setItem('user_picture', null);
+
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.querySelector('body > .sidebar').style.display = 'flex';
+  document.querySelector('body > .main').style.display = 'flex';
+}
+
+function checkAuth() {
+  if (!localStorage.getItem('user_email')) {
+    document.getElementById('loginScreen').classList.remove('hidden');
+  } else {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.querySelector('body > .sidebar').style.display = 'flex';
+    document.querySelector('body > .main').style.display = 'flex';
+
+    // Update user display
+    const userName = localStorage.getItem('user_name') || 'User';
+    const userEmail = localStorage.getItem('user_email') || '';
+    document.querySelector('.user-name').textContent = userName.split(' ')[0];
+  }
+}
+
+function logout() {
+  localStorage.removeItem('user_email');
+  localStorage.removeItem('user_name');
+  localStorage.removeItem('user_picture');
+  location.reload();
+}
+
 /* ============ DONNÉES FACTICES ============ */
 const etablissements = [
   {nom:"Prison Island Montpellier", ville:"Montpellier", zone:"fr", note:4.78, avis:2840, nouveaux:38, moymois:46},
@@ -772,8 +986,55 @@ new Chart(document.getElementById('chartZone'), {
   options:{indexAxis:'y',responsive:true,maintainAspectRatio:false, scales:{x:{min:4,max:5,grid:{color:'#dcd8c6'}}, y:{grid:{display:false}}}, plugins:{legend:{display:false}}}
 });
 
+/* ============ MOBILE NAVIGATION ============ */
+const hamburgerBtn = document.getElementById('hamburgerBtn');
+const sidebar = document.getElementById('sidebar');
+
+hamburgerBtn.addEventListener('click', () => {
+  sidebar.classList.toggle('active');
+  sidebar.classList.toggle('inactive');
+});
+
+// Mobile bottom nav
+const pages = ['overview', 'evolution', 'ranking', 'alerts', 'establishments', 'users', 'settings'];
+const mobileNav = document.createElement('div');
+mobileNav.className = 'mobile-nav';
+mobileNav.innerHTML = `
+  <button class="mobile-nav-item active" data-page="overview">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    <span>Accueil</span>
+  </button>
+  <button class="mobile-nav-item" data-page="evolution">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>
+    <span>Évolution</span>
+  </button>
+  <button class="mobile-nav-item" data-page="ranking">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 21V10M16 21V3M2 21h20"/></svg>
+    <span>Ranking</span>
+  </button>
+  <button class="mobile-nav-item" data-page="alerts">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg>
+    <span>Alertes</span>
+  </button>
+`;
+document.body.appendChild(mobileNav);
+
+// Mobile nav click handlers
+document.querySelectorAll('.mobile-nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mobile-nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    showPage(btn.dataset.page);
+    sidebar.classList.remove('active');
+    sidebar.classList.add('inactive');
+  });
+});
+
 /* ============ INIT ============ */
-renderOverview();
+document.addEventListener('DOMContentLoaded', () => {
+  checkAuth();
+  renderOverview();
+});
 </script>
 
 </body>
