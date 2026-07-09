@@ -130,4 +130,41 @@ Points/gamification/badges. Classement mensuel ou all-time. PR/historique/graphi
 
 ## Partie B — Plan de l'étape en cours
 
-_(Rien encore — en attente de l'interview `/spec` pour l'étape 1.)_
+### Étape 1 — Jours 1–2 : pipeline (Expo + Supabase EU + premier build sur iPhone)
+
+**Contexte recueilli à l'interview :**
+- Téléphone de test : iPhone. Aucun compte Apple exploitable pour l'instant (D-U-N-S / compte entreprise en cours côté porteur de projet).
+- Compte Supabase : existe déjà. Région retenue : **Paris (eu-west-3)**.
+- Compte Expo (expo.dev) : existe déjà.
+- Nom de l'app : **MonWod** (nom provisoire, modifiable plus tard sans impact technique). Slug technique : `monwod`. Identifiant d'app (bundle id iOS / package Android) : `com.monwod.app`.
+
+**Ajustement technique nécessaire (à valider) :** un vrai build EAS signé et installable sur un iPhone physique exige un compte Apple Developer payant (personnel à 99 $/an, ou le compte entreprise en cours de création) — un Apple ID gratuit ne suffit pas pour ça. Comme aucun des deux n'est encore actif, l'étape 1 vise donc :
+1. le pipeline Expo Router + TypeScript strict qui tourne, testé immédiatement sur l'iPhone via **Expo Go** (app gratuite de l'App Store, aucun compte développeur requis, juste l'Apple ID gratuit pour installer Expo Go) ;
+2. le projet Supabase EU créé et connecté à l'app (client Supabase instancié, vérification de connexion simple — pas de schéma métier, ça viendra en semaine 1) ;
+3. la configuration EAS (`eas.json`, profils `development`/`preview`/`production`) prête et un premier `eas build` **déclenché** (build simulateur iOS ou build Android si besoin), pour valider que le pipeline EAS fonctionne de bout en bout — sans attendre que ce soit installable sur l'iPhone physique, qui viendra dès qu'un compte Apple Developer (personnel ou entreprise) est actif.
+
+**Besoins exacts :**
+1. Créer un Apple ID gratuit sur l'iPhone (action manuelle du porteur de projet, hors Claude Code) — prérequis pour installer Expo Go.
+2. Installer Expo Go depuis l'App Store sur l'iPhone (action manuelle).
+3. Scaffolder le projet Expo dans ce dépôt, dans un dossier dédié `app/` (à la racine, à côté du projet PHP existant, sans y toucher) :
+   - `npx create-expo-app` avec le template TypeScript.
+   - Activer `"strict": true` dans `tsconfig.json`.
+   - Installer et configurer Expo Router (structure `app/` de routes).
+   - Écran d'accueil minimal (placeholder, pas de fonctionnalité métier) pour valider que le routeur tourne.
+4. Créer le projet Supabase (Paris, EU) — le porteur de projet le crée depuis son compte existant (dashboard Supabase, action manuelle guidée), puis transmet à Claude Code uniquement l'URL du projet et la clé `anon` publique (jamais la clé `service_role`, qui ne doit jamais transiter en clair ni être commitée).
+5. Installer `@supabase/supabase-js`, créer le client Supabase dans le code (URL + clé anon en variables d'environnement Expo, via `app.config.ts` + `.env` non commité), et un écran de test simple qui confirme la connexion (ex: ping / `select 1`).
+6. Configurer `app.json`/`app.config.ts` : nom `MonWod`, slug `monwod`, bundle id `com.monwod.app` (iOS), package `com.monwod.app` (Android).
+7. Configurer EAS (`eas login` avec le compte Expo existant du porteur de projet, `eas build:configure`, `eas.json` avec profils `development`, `preview`, `production`).
+8. Déclencher un premier `eas build` (profil `development`, plateforme au choix selon ce qui est actionnable sans compte Apple payant — probablement build simulateur iOS ou build Android si un appareil Android devient disponible) pour valider que le pipeline EAS est opérationnel.
+9. `.gitignore` correct pour Expo (déjà présent un `.gitignore` racine à vérifier/étendre, pas à remplacer — le projet PHP a le sien).
+
+**Cas limites concernés :** aucun cas limite métier à cette étape (pas encore de logique applicative). Point de vigilance : ne jamais committer de clé `service_role` Supabase, ni de secrets EAS/Expo, dans le dépôt.
+
+**Définition de "terminé" (vérifiable) :**
+- [ ] `npx expo start` fonctionne dans `app/` et l'app s'ouvre sur l'iPhone via Expo Go (scan du QR code), affichage de l'écran placeholder.
+- [ ] Expo Router fonctionne (au moins une navigation entre deux écrans placeholder).
+- [ ] `tsc --noEmit` passe sans erreur en mode strict, sans `any`.
+- [ ] Le projet Supabase EU (Paris) existe, et l'app affiche un état de connexion réussie (pas de schéma métier requis).
+- [ ] `eas.json` configuré avec 3 profils, et un premier `eas build` a été lancé avec succès (build terminé côté EAS, même si pas encore installé sur l'iPhone faute de compte Apple payant).
+- [ ] Aucun secret (clé `service_role`, token Expo) commité dans le dépôt.
+- [ ] Rien construit au-delà de ce périmètre (pas d'écrans WOD/score/classement — ça commence en semaine 1).
